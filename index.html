@@ -248,7 +248,8 @@
 
           <button type="button" data-tab="requests" title="คำขอเพิ่มเครื่อง" class="nav-tab relative w-full min-h-[46px] px-5 flex items-center gap-3 text-left text-[13.5px] transition text-slate-300/90 hover:bg-white/[0.06] hover:text-white font-medium">
             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
-            <span class="sidebar-label truncate">คำขอเพิ่มเครื่อง</span>
+            <span id="sidebarRequestsLabel" class="sidebar-label truncate">คำขอเพิ่มเครื่อง</span>
+            <span id="sidebarPendingReqBadge" class="hidden sidebar-label ml-auto px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-400 text-slate-900 tabular-nums shrink-0">0</span>
           </button>
         </nav>
 
@@ -656,41 +657,53 @@
                 <input id="matrixMonthInput" type="month" class="min-h-[40px] rounded-xl border border-slate-300 px-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#00a86b]" />
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <button id="printMatrixBtn" type="button" class="min-h-[40px] px-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
-                  พิมพ์ / Print A3
+                <button id="exportCsvBtn" type="button" class="min-h-[38px] px-3.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition">
+                  ส่งออก CSV (Excel)
                 </button>
-                <button id="exportCsvBtn" type="button" class="min-h-[40px] px-4 rounded-xl bg-[#00a86b] hover:bg-[#00905b] text-white text-xs font-semibold shadow-sm transition">
-                  ส่งออก Excel (.csv)
+                <button id="printMatrixBtn" type="button" class="min-h-[38px] px-3.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition">
+                  พิมพ์ / PDF (A3)
+                </button>
+                <button id="goFm202Btn" type="button" class="min-h-[38px] px-3.5 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-semibold transition">
+                  FM-EN-202 รายการซ่อม
                 </button>
               </div>
             </div>
-
-            <div id="matrixSubTabs" class="flex items-center gap-1.5 overflow-x-auto pb-1 border-t border-slate-100 pt-2.5"></div>
+            <div id="matrixSubTabs" class="flex items-center gap-1.5 overflow-x-auto pt-2 border-t border-slate-100 pb-0.5"></div>
           </div>
 
-          <div id="matrixFormContainer" class="bg-white rounded-xl border border-slate-300 shadow-xs p-3 sm:p-5 overflow-hidden"></div>
+          <div id="matrixFormContainer" class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs space-y-4 overflow-hidden"></div>
         </section>
 
         <!-- VIEW 4: ประวัติผิดปกติ / PM -->
         <section id="view-repairs" class="hidden space-y-4 pb-12">
-          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" data-rfilter="all" class="repair-filter-btn min-h-[38px] px-3.5 rounded-lg text-xs font-semibold bg-[#00a86b] text-white">ทั้งหมด</button>
-              <button type="button" data-rfilter="pending" class="repair-filter-btn min-h-[38px] px-3.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-amber-50 hover:text-amber-800">ยังไม่แก้ไข</button>
-              <button type="button" data-rfilter="resolved" class="repair-filter-btn min-h-[38px] px-3.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800">แก้ไขแล้ว</button>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">ประวัติรายการผิดปกติ / งานซ่อม (PM)</h2>
+                <p class="text-xs text-slate-500 mt-0.5">รวบรวมรายการที่บันทึกสถานะ × เสีย/ชำรุด และ O ระหว่างซ่อม จากทุกวันที่โหลดไว้</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">ทั้งหมด: <span id="repairCountTotal" class="tabular-nums">0</span></span>
+                <span class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">เสีย/ชำรุด: <span id="repairCountFail" class="tabular-nums">0</span></span>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">ระหว่างซ่อม: <span id="repairCountRepair" class="tabular-nums">0</span></span>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">แก้ไขแล้ว: <span id="repairCountDone" class="tabular-nums">0</span></span>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs text-slate-500">เฉพาะข้อมูลที่บันทึกแล้ว: <strong class="text-rose-600">×</strong> และ <strong class="text-amber-600">O</strong></span>
-              <button id="goFm202Btn" type="button" class="min-h-[36px] px-3 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-semibold transition">เปิดฟอร์ม FM-EN-202</button>
+            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+              <button type="button" data-rfilter="all" class="repair-filter-btn min-h-[38px] px-3.5 rounded-lg text-xs font-semibold bg-[#00a86b] text-white">ทั้งหมด</button>
+              <button type="button" data-rfilter="X" class="repair-filter-btn min-h-[38px] px-3.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700">เสีย/ชำรุด (×)</button>
+              <button type="button" data-rfilter="O" class="repair-filter-btn min-h-[38px] px-3.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-amber-50 hover:text-amber-800">ระหว่างซ่อม (O)</button>
+              <button type="button" data-rfilter="resolved" class="repair-filter-btn min-h-[38px] px-3.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">แก้ไขแล้ว</button>
             </div>
           </div>
 
           <div id="repairsListContainer" class="space-y-2.5"></div>
         </section>
 
-        <!-- VIEW 5: คำขอเพิ่มเครื่อง -->
+        <!-- VIEW 5: คำขอเพิ่มเครื่อง (แยกมุมมอง Staff ส่งคำขอ / Admin อนุมัติคำขอ) -->
         <section id="view-requests" class="hidden space-y-4 pb-12">
-          <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
+          <!-- STAFF ONLY: ฟอร์มส่งคำขอแบบสั้น -->
+          <div id="staffRequestFormCard" class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
             <div>
               <h2 class="text-sm sm:text-base font-bold text-slate-900">ส่งคำขอเพิ่มเครื่องจักร (แบบสั้น)</h2>
               <p class="text-xs text-slate-500 mt-0.5">พนักงานกรอกเพียงชื่อเครื่อง, ส่วนงาน/แผ่น และเหตุผล — Admin จะเป็นผู้กำหนด CODE และหัวข้อตรวจมาตรฐานก่อนอนุมัติ</p>
@@ -716,9 +729,41 @@
             </form>
           </div>
 
+          <!-- ADMIN ONLY: แผงหัวคิวอนุมัติคำขอ + ตัวกรองสถานะ + เพิ่มเครื่องเอง -->
+          <div id="adminRequestsHeaderCard" class="hidden bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">คิวอนุมัติคำขอเพิ่มเครื่องจักร</h2>
+                <p class="text-xs text-slate-500 mt-0.5">ตรวจสอบคำขอจากพนักงาน กำหนดรหัส CODE และหัวข้อตรวจมาตรฐานก่อนกดอนุมัติเข้าแบบฟอร์ม FM-EN-201</p>
+              </div>
+              <button id="openDirectAddMachineBtn" type="button" class="min-h-[40px] px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm transition inline-flex items-center gap-1.5 shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                <span>เพิ่มเครื่องจักรเอง</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <button type="button" data-reqfilter="pending" class="req-filter-btn rounded-xl border p-3 text-left transition">
+                <div class="text-[11px] font-semibold text-amber-700">รออนุมัติ</div>
+                <div id="reqStatPending" class="text-xl font-bold text-amber-700 tabular-nums mt-0.5">0</div>
+              </button>
+              <button type="button" data-reqfilter="approved" class="req-filter-btn rounded-xl border p-3 text-left transition">
+                <div class="text-[11px] font-semibold text-emerald-700">อนุมัติแล้ว</div>
+                <div id="reqStatApproved" class="text-xl font-bold text-emerald-700 tabular-nums mt-0.5">0</div>
+              </button>
+              <button type="button" data-reqfilter="rejected" class="req-filter-btn rounded-xl border p-3 text-left transition">
+                <div class="text-[11px] font-semibold text-rose-700">ปฏิเสธ</div>
+                <div id="reqStatRejected" class="text-xl font-bold text-rose-700 tabular-nums mt-0.5">0</div>
+              </button>
+              <button type="button" data-reqfilter="all" class="req-filter-btn rounded-xl border p-3 text-left transition">
+                <div class="text-[11px] font-semibold text-slate-600">ทั้งหมด</div>
+                <div id="reqStatAll" class="text-xl font-bold text-slate-900 tabular-nums mt-0.5">0</div>
+              </button>
+            </div>
+          </div>
+
           <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <h3 class="text-sm font-bold text-slate-900">รายการคำขอเพิ่มเครื่องจักร</h3>
+              <h3 id="reqListTitle" class="text-sm font-bold text-slate-900">รายการคำขอเพิ่มเครื่องจักร</h3>
               <span id="reqCountLabel" class="text-xs text-slate-500">0 รายการ</span>
             </div>
             <div id="requestsListContainer" class="space-y-2.5"></div>
@@ -850,42 +895,47 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1" for="fm202Ticket">NO. ใบแจ้งซ่อม</label>
-            <input id="fm202Ticket" type="text" placeholder="เช่น WR-69-0123" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#00a86b]" />
+            <input id="fm202Ticket" type="text" placeholder="เช่น WO-69-0123" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#00a86b]" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1" for="fm202Repairer">ผู้ซ่อม</label>
-            <input id="fm202Repairer" type="text" placeholder="ชื่อผู้ทำการซ่อม" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#00a86b]" />
+            <input id="fm202Repairer" type="text" placeholder="ชื่อช่าง / ผู้ดำเนินการซ่อม" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#00a86b]" />
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1" for="fm202Date">วันที่ *</label>
             <input id="fm202Date" type="date" required class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#00a86b]" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1" for="fm202Time">เวลา *</label>
-            <input id="fm202Time" type="time" required class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#00a86b]" />
+            <label class="block text-xs font-semibold text-slate-700 mb-1" for="fm202Time">เวลา</label>
+            <input id="fm202Time" type="time" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#00a86b]" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" id="cancelFm202ModalBtn" class="min-h-[40px] px-4 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">ยกเลิก</button>
-          <button type="submit" class="min-h-[40px] px-5 rounded-xl bg-[#00a86b] hover:bg-[#00905b] text-white text-xs font-semibold">บันทึกรายการซ่อม</button>
+          <button type="submit" class="min-h-[40px] px-5 rounded-xl bg-[#00a86b] hover:bg-[#00905b] text-white text-xs font-semibold shadow-sm transition">บันทึกรายการซ่อม</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: Admin ลงทะเบียนเครื่องจักรจากคำขอ -->
+  <!-- MODAL: Admin ลงทะเบียนเครื่องจักรจากคำขอ / เพิ่มเครื่องจักรเอง -->
   <div id="approveReqModal" class="hidden fixed inset-0 z-[85] bg-black/55 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto border border-slate-200">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">ลงทะเบียนเครื่องจักรเข้าแบบฟอร์ม</h3>
+        <h3 id="approveModalTitle" class="text-base font-bold text-slate-900">อนุมัติและลงทะเบียนเครื่องจักร</h3>
         <button id="closeApproveModalBtn" type="button" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-1">×</button>
       </div>
       <form id="approveReqForm" class="p-5 space-y-3">
         <input type="hidden" id="approveReqId" />
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900">
+        <input type="hidden" id="approveModalMode" value="approve" />
+        <div id="approveSummaryWrap" class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900">
           คำขอ: <strong id="approveReqSummary">-</strong>
+        </div>
+        <div id="approveMachineNameWrap" class="hidden">
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="approveMachineNameInput">ชื่อเครื่องจักร / อุปกรณ์ *</label>
+          <input id="approveMachineNameInput" type="text" placeholder="เช่น เครื่องชั่งเสริม Premix No.2" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#00a86b]" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1" for="approveMachineCode">รหัสเครื่องจักร (CODE)</label>
@@ -912,7 +962,31 @@
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" id="cancelApproveModalBtn" class="min-h-[40px] px-4 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">ยกเลิก</button>
-          <button type="submit" class="min-h-[40px] px-5 rounded-xl bg-[#00a86b] hover:bg-[#00905b] text-white text-xs font-semibold">อนุมัติและเพิ่มเครื่อง</button>
+          <button type="submit" id="approveSubmitBtn" class="min-h-[40px] px-5 rounded-xl bg-[#00a86b] hover:bg-[#00905b] text-white text-xs font-semibold">อนุมัติและเพิ่มเครื่อง</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Admin ปฏิเสธคำขอเพิ่มเครื่องจักร -->
+  <div id="rejectReqModal" class="hidden fixed inset-0 z-[86] bg-black/55 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">ปฏิเสธคำขอเพิ่มเครื่องจักร</h3>
+        <button id="closeRejectModalBtn" type="button" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-1">×</button>
+      </div>
+      <form id="rejectReqForm" class="p-5 space-y-3">
+        <input type="hidden" id="rejectReqId" />
+        <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs text-rose-900">
+          คำขอที่ปฏิเสธ: <strong id="rejectReqSummary">-</strong>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="rejectReqReason">เหตุผลที่ปฏิเสธ (พนักงานจะเห็นข้อความนี้)</label>
+          <textarea id="rejectReqReason" rows="3" placeholder="เช่น มีเครื่องนี้อยู่แล้วในแผ่น P 2/7 รหัส PM4-003-05" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelRejectModalBtn" class="min-h-[40px] px-4 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">ยกเลิก</button>
+          <button type="submit" class="min-h-[40px] px-5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">ยืนยันปฏิเสธคำขอ</button>
         </div>
       </form>
     </div>
@@ -1336,6 +1410,7 @@
       checkFilter: "all",
       checkSearch: "",
       repairFilter: "all",
+      reqFilter: "all",
 
       // Strict Draft vs Saved separation (Bug Fix #3)
       draftEntriesByDate: {},
@@ -1945,7 +2020,7 @@
         try {
           const [mRes, rRes] = await Promise.all([
             sbClient.from("custom_machines").select("id, sheet_name, code, name, sub_items, is_active").eq("is_active", true).order("created_at", { ascending: true }),
-            sbClient.from("machine_requests").select("id, sheet_name, code, name, sub_items, request_note, requested_by_name, status, review_note, created_at").order("created_at", { ascending: false })
+            sbClient.from("machine_requests").select("id, sheet_name, code, name, sub_items, request_note, requested_by_name, status, review_note, reviewed_by_name, reviewed_at, created_at").order("created_at", { ascending: false })
           ]);
           if (mRes.error) throw mRes.error;
           if (rRes.error) throw rRes.error;
@@ -1964,6 +2039,9 @@
             reason: r.request_note || "",
             requestedBy: r.requested_by_name || "-",
             status: r.status || "pending",
+            reviewNote: r.review_note || "",
+            reviewedByName: r.reviewed_by_name || "",
+            reviewedAt: r.reviewed_at || "",
             createdAt: r.created_at
           }));
         } catch (err) {
@@ -2132,13 +2210,39 @@
             reason: data.request_note || "",
             requestedBy: data.requested_by_name || "-",
             status: data.status,
+            reviewNote: "",
+            reviewedByName: "",
+            reviewedAt: "",
             createdAt: data.created_at
           });
           return;
         }
-        state.requests.unshift({ id: "req_" + Date.now(), name, sheetId, reason, status: "pending", requestedBy: state.user?.full_name || "พนักงาน", createdAt: new Date().toISOString() });
+        state.requests.unshift({ id: "req_" + Date.now(), name, sheetId, reason, status: "pending", requestedBy: state.user?.full_name || "พนักงาน", reviewNote: "", reviewedByName: "", reviewedAt: "", createdAt: new Date().toISOString() });
+      },
+      async addCustomMachineDirect({ code, sheetId, name, items }) {
+        if (state.user?.role !== "admin") throw new Error("เฉพาะ Admin เท่านั้น");
+        const cleanCode = String(code || "").trim();
+        const cleanName = String(name || "").trim();
+        const cleanItems = Array.isArray(items) && items.length ? items : TEMPLATE_ITEMS.control;
+        if (sbClient && state.mode === "supabase") {
+          const machineId = `custom_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+          const { error } = await sbClient.from("custom_machines").insert({
+            id: machineId,
+            sheet_name: sheetId,
+            code: cleanCode,
+            name: cleanName,
+            sub_items: cleanItems,
+            is_active: true,
+            created_by: state.user?.id || null
+          });
+          if (error) throw error;
+          await this.loadMachinesAndRequests();
+          return;
+        }
+        state.customMachines.push({ id: "cm_" + Date.now(), sheetId, code: cleanCode, name: cleanName, items: cleanItems });
       },
       async approveMachineRequest(req, code, sheetId, items) {
+        if (state.user?.role !== "admin") throw new Error("เฉพาะ Admin เท่านั้น");
         if (sbClient && state.mode === "supabase") {
           const { error } = await sbClient.rpc("approve_machine_request", {
             p_request_id: req.id,
@@ -2153,12 +2257,20 @@
           return;
         }
         state.customMachines.push({ id: "cm_" + Date.now(), sheetId, code, name: req.name, items });
-        req.status = "approved"; req.machineCode = code; req.sheetId = sheetId;
+        req.status = "approved";
+        req.machineCode = code;
+        req.sheetId = sheetId;
+        req.reviewNote = "ตั้งรหัสและอนุมัติเข้าตารางแล้ว";
+        req.reviewedByName = state.user?.full_name || "Admin";
+        req.reviewedAt = new Date().toISOString();
       },
-      async rejectMachineRequest(req) {
+      async rejectMachineRequest(req, reviewNote = "") {
+        if (state.user?.role !== "admin") throw new Error("เฉพาะ Admin เท่านั้น");
+        const cleanNote = String(reviewNote || "").trim();
         if (sbClient && state.mode === "supabase") {
           const { error } = await sbClient.from("machine_requests").update({
             status: "rejected",
+            review_note: cleanNote,
             reviewed_by: state.user?.id || null,
             reviewed_by_name: state.user?.full_name || "Admin",
             reviewed_at: new Date().toISOString()
@@ -2166,6 +2278,9 @@
           if (error) throw error;
         }
         req.status = "rejected";
+        req.reviewNote = cleanNote;
+        req.reviewedByName = state.user?.full_name || "Admin";
+        req.reviewedAt = new Date().toISOString();
       },
       async deleteCustomMachine(customId) {
         if (sbClient && state.mode === "supabase") {
@@ -2213,11 +2328,24 @@
     };
 
     // UI Helpers
+    function updatePendingReqBadge() {
+      const badge = document.getElementById("sidebarPendingReqBadge");
+      if (!badge) return;
+      const isAdmin = state.user?.role === "admin";
+      const pendingCount = state.requests.filter((r) => r.status === "pending").length;
+      if (isAdmin && pendingCount > 0) {
+        badge.textContent = String(pendingCount);
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
     function updateUserUI() {
       const u = state.user || { username: "admin", full_name: "แอดมิน (Admin)", role: "admin" };
       const isAdmin = u.role === "admin";
       document.getElementById("currentUserName").textContent = u.full_name || u.username;
-      document.getElementById("currentUserRoleText").textContent = isAdmin ? "แอดมิน (Admin)" : "พนักงาน (Staff)";
+      document.getElementById("currentUserRoleText").textContent = isAdmin ? "ผู้ดูแลระบบ (Admin)" : "พนักงาน (Staff)";
       const initials = (u.username || u.full_name || "U").slice(0, 2).toUpperCase();
       const avatar = document.getElementById("sidebarAvatar");
       avatar.textContent = initials;
@@ -2229,6 +2357,12 @@
       rolePill.className = isAdmin
         ? "min-h-[38px] px-3 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-xs font-semibold inline-flex items-center"
         : "min-h-[38px] px-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold inline-flex items-center";
+
+      const reqLbl = document.getElementById("sidebarRequestsLabel");
+      const reqBtn = document.querySelector('.nav-tab[data-tab="requests"]');
+      if (reqLbl) reqLbl.textContent = isAdmin ? "อนุมัติเพิ่มเครื่อง" : "คำขอเพิ่มเครื่อง";
+      if (reqBtn) reqBtn.title = isAdmin ? "อนุมัติเพิ่มเครื่อง" : "คำขอเพิ่มเครื่อง";
+      updatePendingReqBadge();
     }
 
     function closeMobileSidebar() {
@@ -2238,12 +2372,13 @@
 
     function switchTab(tab) {
       state.activeTab = tab;
+      const isAdmin = state.user?.role === "admin";
       const titles = {
         checklist: "ตรวจเช็กหน้างาน",
         signatures: "เซ็นชื่อ & สุ่มตรวจ",
         matrix: "ตารางรวม (A3)",
         repairs: "ประวัติผิดปกติ / PM",
-        requests: "คำขอเพิ่มเครื่อง"
+        requests: isAdmin ? "อนุมัติคำขอเพิ่มเครื่องจักร" : "คำขอเพิ่มเครื่อง"
       };
       document.getElementById("pageTitle").textContent = titles[tab] || "FM-EN-201";
       document.querySelectorAll(".nav-tab").forEach((btn) => {
@@ -2346,6 +2481,7 @@
         b.onclick = () => { state.activeSheetId = ps.id; switchTab("checklist"); };
         list.appendChild(b);
       });
+      updatePendingReqBadge();
       updateStatusDots();
     }
 
@@ -3123,22 +3259,26 @@
         if (noteInp) noteInp.onchange = () => { state.fm202Notes[state.activeMonth] = noteInp.value.trim(); persistSaved(); showToast("บันทึกหมายเหตุประจำเดือนแล้ว", "success"); };
         container.querySelectorAll(".del-fm202-btn").forEach((btn) => {
           btn.onclick = () => openConfirmDelete("ยืนยันลบรายการซ่อม", "ต้องการลบรายการซ่อมนี้ใช่หรือไม่?", () => {
-            state.fm202Logs = state.fm202Logs.filter((l) => l.id !== btn.dataset.delLog);
-            persistSaved(); renderMatrix(); showToast("ลบรายการซ่อมเรียบร้อยแล้ว", "success");
+            state.fm202Logs = state.fm202Logs.filter((x) => x.id !== btn.dataset.delLog);
+            persistSaved();
+            renderMatrix();
+            showToast("ลบรายการซ่อมแล้ว", "success");
           });
         });
-      } else if (state.activeMatrixTab === "ALL") {
-        container.innerHTML = sheets.map((s, idx) => `<div class="${idx > 0 ? "mt-8 pt-6 border-t-2 border-dashed border-slate-300 print-break" : ""}">${renderSheetA3Html(s, state.activeMonth)}</div>`).join("");
-      } else {
-        const sh = sheets.find((s) => s.id === state.activeMatrixTab) || sheets[0];
-        container.innerHTML = renderSheetA3Html(sh, state.activeMonth);
+        return;
       }
 
-      // Immediately enhance & apply bold signatures for ALL rendered A3 cells
-      container.querySelectorAll("img.a3-sig-img").forEach((imgEl) => {
-        applyEnhancedSignatureToImg(imgEl, imgEl.getAttribute("data-raw-sig"));
-      });
+      const targetSheets = state.activeMatrixTab === "ALL"
+        ? sheets
+        : [sheets.find((s) => s.id === state.activeMatrixTab) || sheets[0]];
 
+      container.innerHTML = targetSheets
+        .map((sh, i) => `<div class="${i > 0 ? "print-break pt-6 border-t-2 border-dashed border-slate-200" : ""}">${renderSheetA3Html(sh, state.activeMonth)}</div>`)
+        .join("");
+
+      container.querySelectorAll(".a3-sig-img").forEach((imgEl) => {
+        applyEnhancedSignatureToImg(imgEl, imgEl.dataset.rawSig);
+      });
       container.querySelectorAll(".jump-cell").forEach((td) => {
         td.onclick = () => {
           state.activeDate = td.dataset.jumpDate;
@@ -3156,7 +3296,7 @@
       container.querySelectorAll(".sig-jump-cell").forEach((td) => {
         td.onclick = () => {
           state.activeDate = td.dataset.sigDate;
-          if (td.dataset.sigSheet) state.activeSheetId = td.dataset.sigSheet;
+          state.activeSheetId = td.dataset.sigSheet;
           document.getElementById("checkDateInput").value = state.activeDate;
           switchTab("signatures");
         };
@@ -3165,167 +3305,321 @@
 
     function exportCsv() {
       const ym = state.activeMonth;
+      const days = Array.from({ length: 31 }, (_, i) => i + 1);
+      const lines = [];
+
       if (state.activeMatrixTab === "FM-EN-202") {
-        const lines = [["ลำดับ", "ชื่อเครื่องจักร", "CODE", "รายการซ่อม หรือแก้ไขเครื่องจักร", "NO. ใบแจ้งซ่อม", "ผู้ซ่อม", "วันที่", "เวลา"].map(sanitizeCsvCell).join(",")];
-        state.fm202Logs.filter((l) => (l.date || "").startsWith(ym)).forEach((l, i) => {
-          lines.push([i + 1, l.machineName, l.code || "-", l.detail, l.ticketNo || "-", l.repairer || "-", l.date, l.time].map(sanitizeCsvCell).join(","));
+        lines.push(["ลำดับ", "ชื่อเครื่องจักร", "CODE", "รายการซ่อม หรือแก้ไขเครื่องจักร", "NO. ใบแจ้งซ่อม", "ผู้ซ่อม", "วันที่", "เวลา"].map(sanitizeCsvCell).join(","));
+        const logs = state.fm202Logs.filter((l) => (l.date || "").startsWith(ym));
+        logs.forEach((l, idx) => {
+          lines.push([idx + 1, l.machineName, l.code || "-", l.detail, l.ticketNo || "-", l.repairer || "-", formatThaiDate(l.date), l.time || "-"].map(sanitizeCsvCell).join(","));
         });
-        downloadCsv(lines, `FM-EN-202_${ym}.csv`);
-        return;
-      }
-      const sheets = getAllSheets();
-      const targetSheets = state.activeMatrixTab === "ALL" ? sheets : [sheets.find((s) => s.id === state.activeMatrixTab) || sheets[0]];
-      const days = Array.from({ length: 31 }, (_, i) => String(i + 1));
-      const lines = [["แผ่น", "code", "รายการตรวจสอบ", ...days, "รายละเอียดการผิดปกติ"].map(sanitizeCsvCell).join(",")];
-
-      targetSheets.forEach((sh) => {
-        sh.machines.forEach((m) => {
-          lines.push([sh.pageLabel, m.code || "-", m.name, ...days.map(() => ""), ""].map(sanitizeCsvCell).join(","));
-          m.items.forEach((sub, idx) => {
-            const cKey = `${sh.id}|${m.key}_${idx}`;
-            const notes = [];
-            const vals = days.map((d) => {
-              const e = (state.savedEntriesByDate[`${ym}-${d.padStart(2, "0")}`] || {})[cKey];
-              if (e?.note) notes.push(`(${d}) ${e.note}`);
-              return statusSymbol(e?.status || "");
+      } else {
+        const sheets = state.activeMatrixTab === "ALL"
+          ? getAllSheets()
+          : getAllSheets().filter((s) => s.id === state.activeMatrixTab);
+        lines.push(["แผ่น", "code", "รายการตรวจสอบ", ...days.map(String), "รายละเอียดการผิดปกติ"].map(sanitizeCsvCell).join(","));
+        sheets.forEach((sheet) => {
+          sheet.machines.forEach((m) => {
+            lines.push([sheet.pageLabel, m.code || "-", m.name, ...days.map(() => ""), ""].map(sanitizeCsvCell).join(","));
+            m.items.forEach((sub, idx) => {
+              const cKey = `${sheet.id}|${m.key}_${idx}`;
+              const notes = [];
+              const dayVals = days.map((d) => {
+                const dateStr = `${ym}-${String(d).padStart(2, "0")}`;
+                const e = (state.savedEntriesByDate[dateStr] || {})[cKey];
+                if (e?.note) notes.push(`(${d}) ${e.note}`);
+                return statusSymbol(e?.status || "");
+              });
+              lines.push([sheet.pageLabel, "-", `- ${sub}`, ...dayVals, notes.join("; ")].map(sanitizeCsvCell).join(","));
             });
-            lines.push([sh.pageLabel, "-", `- ${sub}`, ...vals, notes.join("; ")].map(sanitizeCsvCell).join(","));
+          });
+          [
+            { key: "operator", label: "ผู้ตรวจสอบเครื่องจักร" },
+            { key: "supervisor", label: "หน. ผู้ตรวจสอบ (สุ่มตรวจ)" },
+            { key: "engineer", label: "ผู้ตรวจสอบของฝ่ายวิศวกรรม (สุ่มตรวจ)" }
+          ].forEach(({ key, label }) => {
+            const sigVals = days.map((d) => {
+              const dateStr = `${ym}-${String(d).padStart(2, "0")}`;
+              const sig = getSavedSig(dateStr, sheet.id, key);
+              return sig ? `ลงนามแล้ว: ${sig.signerName}` : "";
+            });
+            lines.push([sheet.pageLabel, "", label, ...sigVals, ""].map(sanitizeCsvCell).join(","));
           });
         });
-        [["ผู้ตรวจสอบเครื่องจักร", "operator"], ["หน. ผู้ตรวจสอบ (สุ่มตรวจ)", "supervisor"], ["ผู้ตรวจสอบของฝ่ายวิศวกรรม (สุ่มตรวจ)", "engineer"]].forEach(([label, rKey]) => {
-          const vals = days.map((d) => {
-            const sig = getSavedSig(`${ym}-${d.padStart(2, "0")}`, sh.id, rKey);
-            return sig ? `ลงนามแล้ว: ${sig.signerName}` : "";
-          });
-          lines.push([sh.pageLabel, "-", label, ...vals, ""].map(sanitizeCsvCell).join(","));
-        });
-      });
-      downloadCsv(lines, `FM-EN-201_${state.activeMatrixTab === "ALL" ? "ALL" : targetSheets[0].pageLabel.replace(/\//g, "-")}_${ym}.csv`);
-    }
+      }
 
-    function downloadCsv(lines, filename) {
-      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const csv = "\uFEFF" + lines.join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = filename; a.click();
+      const a = document.createElement("a");
+      const suffix = state.activeMatrixTab === "ALL" ? "ALL" : sheetSlug(state.activeMatrixTab);
+      a.href = url;
+      a.download = `FM-EN-201_${suffix}_${ym}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast(`ส่งออกไฟล์ ${filename} เรียบร้อยแล้ว`, "success");
+      showToast("ส่งออกไฟล์ CSV สำหรับ Excel เรียบร้อยแล้ว", "success");
     }
 
-    // VIEW 4: Repairs
+    // VIEW 4: Repairs / Abnormal History
     function renderRepairs() {
-      const container = document.getElementById("repairsListContainer");
-      container.innerHTML = "";
       const sheets = getAllSheets();
+      const sheetMap = new Map(sheets.map((s) => [s.id, s]));
       const items = [];
-      Object.entries(state.savedEntriesByDate).forEach(([date, dayMap]) => {
-        Object.entries(dayMap || {}).forEach(([cKey, v]) => {
-          if (v.status !== "X" && v.status !== "O") return;
-          const [sheetId, rowKey] = cKey.split("|");
-          const sh = sheets.find((s) => s.id === sheetId);
-          let machineName = "", machineCode = "", subLabel = rowKey;
-          if (sh) {
-            for (const m of sh.machines) {
-              if (rowKey.startsWith(m.key + "_")) {
-                machineName = m.name; machineCode = m.code; subLabel = m.items[parseInt(rowKey.slice(m.key.length + 1), 10)] || rowKey; break;
-              }
-            }
-          }
-          const rk = `${date}|${cKey}`;
-          const res = state.resolutions[rk];
-          if (state.repairFilter === "pending" && res?.status === "resolved") return;
-          if (state.repairFilter === "resolved" && res?.status !== "resolved") return;
-          items.push({ rk, date, sheetId, pageLabel: sh?.pageLabel || sheetId, machineName, machineCode, subLabel, status: v.status, note: v.note, photoUrl: v.photoUrl, res });
+
+      Object.keys(state.savedEntriesByDate).sort((a, b) => b.localeCompare(a)).forEach((dateStr) => {
+        const dayEntries = state.savedEntriesByDate[dateStr] || {};
+        Object.keys(dayEntries).forEach((cKey) => {
+          const entry = dayEntries[cKey];
+          if (!entry || (entry.status !== "X" && entry.status !== "O")) return;
+          const sepIdx = cKey.indexOf("|");
+          if (sepIdx === -1) return;
+          const sheetId = cKey.slice(0, sepIdx);
+          const rowKey = cKey.slice(sepIdx + 1);
+          const sheet = sheetMap.get(sheetId);
+          const lastUs = rowKey.lastIndexOf("_");
+          const mKey = lastUs === -1 ? rowKey : rowKey.slice(0, lastUs);
+          const subIdx = lastUs === -1 ? -1 : parseInt(rowKey.slice(lastUs + 1), 10);
+          const machine = sheet?.machines.find((m) => m.key === mKey);
+          const subLabel = machine && subIdx >= 0 ? (machine.items[subIdx] || rowKey) : rowKey;
+          const resKey = `${dateStr}|${cKey}`;
+          const resolved = Boolean(state.resolutions[resKey]);
+          items.push({
+            dateStr,
+            sheetId,
+            pageLabel: sheet?.pageLabel || sheetId,
+            code: machine?.code || "-",
+            machineName: machine?.name || mKey,
+            subLabel,
+            status: entry.status,
+            note: entry.note || "",
+            pmNo: entry.pmNo || "",
+            photoUrl: entry.photoUrl || "",
+            resKey,
+            resolved
+          });
         });
       });
-      if (!items.length) {
-        container.innerHTML = `<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-400">ยังไม่มีประวัติรายการเสีย/ชำรุด (×) หรือระหว่างซ่อม (O) ที่บันทึกแล้ว</div>`;
+
+      const failCount = items.filter((it) => it.status === "X").length;
+      const repairCount = items.filter((it) => it.status === "O").length;
+      const resolvedCount = items.filter((it) => it.resolved).length;
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+      setTxt("repairCountTotal", items.length);
+      setTxt("repairCountFail", failCount);
+      setTxt("repairCountRepair", repairCount);
+      setTxt("repairCountDone", resolvedCount);
+
+      const filtered = items.filter((it) => {
+        if (state.repairFilter === "X") return it.status === "X";
+        if (state.repairFilter === "O") return it.status === "O";
+        if (state.repairFilter === "resolved") return it.resolved;
+        return true;
+      });
+
+      const container = document.getElementById("repairsListContainer");
+      if (!container) return;
+      container.innerHTML = "";
+      if (!filtered.length) {
+        container.innerHTML = `<div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 py-10 px-4 text-center text-sm text-slate-400">ไม่พบรายการผิดปกติหรือระหว่างซ่อมตามตัวกรองที่เลือก</div>`;
         return;
       }
-      const isAdmin = state.user?.role === "admin";
-      items.sort((a, b) => b.date.localeCompare(a.date)).forEach((it) => {
-        const div = document.createElement("div");
-        div.className = "bg-white rounded-xl border border-slate-200 p-4 shadow-xs flex flex-wrap items-center justify-between gap-3";
-        div.innerHTML = `
-          <div class="space-y-1 min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="px-2 py-0.5 rounded text-[11px] font-bold ${it.status === "X" ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800"}">${it.status === "X" ? "× เสีย/ชำรุด" : "O ระหว่างซ่อม"}</span>
-              <span class="text-xs font-semibold text-slate-600">${formatThaiDate(it.date)} · ${it.pageLabel}</span>
-              ${it.res?.status === "resolved" ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">แก้ไขแล้ว</span>` : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">ยังไม่แก้ไข</span>`}
+
+      filtered.forEach((it) => {
+        const isFail = it.status === "X";
+        const card = document.createElement("div");
+        card.className = `rounded-xl border p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3 ${it.resolved ? "border-emerald-200 bg-emerald-50/30" : isFail ? "border-rose-200 bg-rose-50/30" : "border-amber-200 bg-amber-50/30"}`;
+        card.innerHTML = `
+          <div class="space-y-1.5 min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isFail ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800"}">${isFail ? "× เสีย/ชำรุด" : "O ระหว่างซ่อม"}</span>
+              ${it.resolved ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">แก้ไขแล้ว</span>` : ""}
+              <span class="text-xs font-semibold text-slate-600">${escapeHtml(formatThaiDate(it.dateStr))}</span>
+              <span class="text-[11px] font-semibold text-slate-500 bg-white border border-slate-200 px-1.5 py-0.5 rounded">${escapeHtml(it.pageLabel)}</span>
+              ${it.pmNo ? `<span class="text-[11px] font-mono text-sky-700 bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded">${escapeHtml(it.pmNo)}</span>` : ""}
             </div>
-            <div class="text-sm font-bold text-slate-900">${it.machineCode && it.machineCode !== "-" ? `[${escapeHtml(it.machineCode)}] ` : ""}${escapeHtml(it.machineName)}</div>
-            <div class="text-xs text-slate-700">หัวข้อ: ${escapeHtml(it.subLabel)}</div>
-            <div class="text-xs text-slate-500">รายละเอียด: ${escapeHtml(it.note || "-")}</div>
+            <div class="text-sm font-bold text-slate-900">
+              <span class="font-mono text-xs text-slate-600 mr-1">${escapeHtml(it.code)}</span>${escapeHtml(it.machineName)}
+            </div>
+            <div class="text-xs text-slate-700">– ${escapeHtml(it.subLabel)}</div>
+            ${it.note ? `<div class="text-xs font-medium text-slate-800 bg-white/80 border border-slate-200 rounded-lg px-2.5 py-1.5">หมายเหตุ: ${escapeHtml(it.note)}</div>` : ""}
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            ${it.photoUrl ? `<img src="${it.photoUrl}" alt="ภาพ" class="rep-photo h-11 w-11 rounded-lg object-cover border border-slate-300 cursor-pointer" />` : ""}
-            <button type="button" class="to-fm202-btn min-h-[36px] px-3 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-semibold">บันทึกลง FM-EN-202</button>
-            ${isAdmin ? `<button type="button" class="toggle-res-btn min-h-[36px] px-3 rounded-xl ${it.res?.status === "resolved" ? "border border-slate-300 bg-white text-slate-700" : "bg-[#00a86b] text-white"} text-xs font-semibold">${it.res?.status === "resolved" ? "เปิดงานใหม่" : "ทำเครื่องหมายแก้ไขแล้ว"}</button>` : ""}
+          <div class="flex flex-wrap sm:flex-col items-center sm:items-end gap-2 shrink-0">
+            ${it.photoUrl ? `<img src="${escapeHtml(it.photoUrl)}" alt="ภาพประกอบ" class="repair-photo h-14 w-14 rounded-lg object-cover border border-slate-300 cursor-pointer" />` : ""}
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" class="send-fm202-btn min-h-[34px] px-3 rounded-lg bg-[#00a86b] hover:bg-[#00905b] text-white text-[11px] font-semibold transition">+ ลงฟอร์ม FM-EN-202</button>
+              <button type="button" class="toggle-res-btn min-h-[34px] px-3 rounded-lg border text-[11px] font-semibold transition ${it.resolved ? "border-slate-300 bg-white text-slate-700 hover:bg-slate-50" : "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"}">${it.resolved ? "ยกเลิกแก้ไขแล้ว" : "✓ แก้ไขแล้ว"}</button>
+            </div>
           </div>
         `;
-        const ph = div.querySelector(".rep-photo");
+        const ph = card.querySelector(".repair-photo");
         if (ph) ph.onclick = () => openPhotoViewer(it.photoUrl, `${it.machineName} – ${it.subLabel}`);
-        div.querySelector(".to-fm202-btn").onclick = () => openFm202Modal({ machineName: it.machineName, code: it.machineCode, detail: `${it.subLabel}${it.note ? " — " + it.note : ""}`, date: it.date });
-        const trBtn = div.querySelector(".toggle-res-btn");
-        if (trBtn) trBtn.onclick = () => {
-          if (state.resolutions[it.rk]?.status === "resolved") delete state.resolutions[it.rk];
-          else state.resolutions[it.rk] = { status: "resolved", by: state.user.full_name, at: new Date().toISOString() };
-          persistSaved(); renderRepairs();
+        card.querySelector(".send-fm202-btn").onclick = () => openFm202Modal({
+          machineName: it.machineName,
+          code: it.code,
+          detail: `${it.subLabel}${it.note ? ` (${it.note})` : ""}`,
+          date: it.dateStr
+        });
+        card.querySelector(".toggle-res-btn").onclick = () => {
+          state.resolutions[it.resKey] = !it.resolved;
+          if (!state.resolutions[it.resKey]) delete state.resolutions[it.resKey];
+          persistSaved();
+          renderRepairs();
+          showToast(it.resolved ? "เปลี่ยนสถานะกลับเป็นรอดำเนินการ" : "ทำเครื่องหมายแก้ไขเรียบร้อยแล้ว", "success");
         };
-        container.appendChild(div);
+        container.appendChild(card);
       });
     }
 
-    // VIEW 5: Machine Requests
+    // VIEW 5: Machine Requests (Staff: ส่งคำขอ / Admin: คิวอนุมัติเท่านั้น)
     function renderRequests() {
+      const isAdmin = state.user?.role === "admin";
+      const staffCard = document.getElementById("staffRequestFormCard");
+      const adminCard = document.getElementById("adminRequestsHeaderCard");
+      const listTitle = document.getElementById("reqListTitle");
+
+      // ลบ/ซ่อนฟอร์มส่งคำขอของพนักงานออกจากหน้า Admin และแสดงแผงอนุมัติแทน
+      if (staffCard) staffCard.classList.toggle("hidden", isAdmin);
+      if (adminCard) adminCard.classList.toggle("hidden", !isAdmin);
+      if (listTitle) listTitle.textContent = isAdmin ? "คำขอจากพนักงาน" : "ประวัติคำขอเพิ่มเครื่องจักรของคุณ";
+
       const sel = document.getElementById("reqSheetSection");
-      if (!sel.options.length) {
+      if (sel && !sel.options.length) {
         BASE_SHEETS.forEach((s) => {
           const opt = document.createElement("option");
           opt.value = s.id; opt.textContent = `${s.pageLabel} · ${s.sectionLabel} (${s.id})`; sel.appendChild(opt);
         });
       }
+
+      const pendingCount = state.requests.filter((r) => r.status === "pending").length;
+      const approvedCount = state.requests.filter((r) => r.status === "approved").length;
+      const rejectedCount = state.requests.filter((r) => r.status === "rejected").length;
+      const statPending = document.getElementById("reqStatPending");
+      const statApproved = document.getElementById("reqStatApproved");
+      const statRejected = document.getElementById("reqStatRejected");
+      const statAll = document.getElementById("reqStatAll");
+      if (statPending) statPending.textContent = String(pendingCount);
+      if (statApproved) statApproved.textContent = String(approvedCount);
+      if (statRejected) statRejected.textContent = String(rejectedCount);
+      if (statAll) statAll.textContent = String(state.requests.length);
+
+      document.querySelectorAll(".req-filter-btn").forEach((btn) => {
+        const f = btn.dataset.reqfilter;
+        const active = state.reqFilter === f;
+        const activeMap = {
+          pending: "border-amber-400 bg-amber-50 ring-2 ring-amber-200",
+          approved: "border-emerald-400 bg-emerald-50 ring-2 ring-emerald-200",
+          rejected: "border-rose-400 bg-rose-50 ring-2 ring-rose-200",
+          all: "border-slate-400 bg-slate-100 ring-2 ring-slate-200"
+        };
+        const idleMap = {
+          pending: "border-amber-200 bg-amber-50/40 hover:bg-amber-50",
+          approved: "border-emerald-200 bg-emerald-50/40 hover:bg-emerald-50",
+          rejected: "border-rose-200 bg-rose-50/40 hover:bg-rose-50",
+          all: "border-slate-200 bg-slate-50 hover:bg-slate-100"
+        };
+        btn.className = `req-filter-btn rounded-xl border p-3 text-left transition ${active ? activeMap[f] : idleMap[f]}`;
+      });
+
+      updatePendingReqBadge();
+
+      const filtered = isAdmin && state.reqFilter !== "all"
+        ? state.requests.filter((r) => r.status === state.reqFilter)
+        : state.requests.slice();
+
+      // เรียงคำขอที่ "รออนุมัติ" ขึ้นบนสุดเสมอ แล้วเรียงตามเวลาล่าสุด
+      const statusRank = { pending: 0, rejected: 1, approved: 2 };
+      filtered.sort((a, b) => {
+        const ra = statusRank[a.status] ?? 9;
+        const rb = statusRank[b.status] ?? 9;
+        if (ra !== rb) return ra - rb;
+        return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+      });
+
       const container = document.getElementById("requestsListContainer");
-      document.getElementById("reqCountLabel").textContent = `${state.requests.length} รายการ`;
+      document.getElementById("reqCountLabel").textContent = `${filtered.length} รายการ`;
       container.innerHTML = "";
-      if (!state.requests.length) { container.innerHTML = `<div class="text-center text-sm text-slate-400 py-6">ยังไม่มีคำขอเพิ่มเครื่องจักร</div>`; return; }
-      const isAdmin = state.user?.role === "admin";
-      state.requests.forEach((req) => {
+
+      if (!filtered.length) {
+        container.innerHTML = isAdmin
+          ? `<div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 py-10 px-4 text-center space-y-1.5">
+              <div class="w-10 h-10 mx-auto rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
+              </div>
+              <div class="text-sm font-semibold text-slate-700">${state.reqFilter === "pending" ? "ไม่มีคำขอที่รออนุมัติ" : "ยังไม่มีคำขอเพิ่มเครื่องจักรจากพนักงาน"}</div>
+              <div class="text-xs text-slate-500">เมื่อพนักงานส่งคำขอเข้ามา รายการจะปรากฏที่นี่เพื่อให้คุณกดอนุมัติหรือปฏิเสธ</div>
+            </div>`
+          : `<div class="text-center text-sm text-slate-400 py-8">ยังไม่มีคำขอเพิ่มเครื่องจักร</div>`;
+        return;
+      }
+
+      filtered.forEach((req) => {
         const sh = BASE_SHEETS.find((s) => s.id === req.sheetId);
+        const createdText = req.createdAt ? new Date(req.createdAt).toLocaleString("th-TH") : "";
+        const isPending = req.status === "pending";
+        const badgeCls = req.status === "approved"
+          ? "bg-emerald-100 text-emerald-700"
+          : req.status === "rejected"
+            ? "bg-rose-100 text-rose-700"
+            : "bg-amber-100 text-amber-800";
+        const badgeTxt = req.status === "approved"
+          ? "อนุมัติแล้ว"
+          : req.status === "rejected"
+            ? "ปฏิเสธ"
+            : (isAdmin ? "รออนุมัติ" : "รอ Admin อนุมัติ");
+        const borderCls = isPending && isAdmin
+          ? "border-amber-300 bg-amber-50/30"
+          : "border-slate-200 bg-white";
+
         const div = document.createElement("div");
-        div.className = "rounded-xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3";
+        div.className = `rounded-xl border ${borderCls} p-4 flex flex-wrap items-center justify-between gap-3`;
         div.innerHTML = `
-          <div class="space-y-1">
+          <div class="space-y-1 min-w-0 flex-1">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${req.status === "approved" ? "bg-emerald-100 text-emerald-700" : req.status === "rejected" ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800"}">${req.status === "approved" ? "อนุมัติแล้ว" : req.status === "rejected" ? "ปฏิเสธ" : "รออนุมัติ"}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeCls}">${badgeTxt}</span>
               <span class="text-xs text-slate-500">ผู้ขอ: ${escapeHtml(req.requestedBy || "-")}</span>
+              ${createdText ? `<span class="text-[11px] text-slate-400">· ${escapeHtml(createdText)}</span>` : ""}
             </div>
             <div class="text-sm font-bold text-slate-900">${escapeHtml(req.name)} ${req.machineCode ? `<span class="font-mono text-xs text-sky-700">(${escapeHtml(req.machineCode)})</span>` : ""}</div>
-            <div class="text-xs text-slate-600">แผ่น: ${escapeHtml(sh ? `${sh.pageLabel} (${sh.id})` : req.sheetId)} · เหตุผล: ${escapeHtml(req.reason)}</div>
+            <div class="text-xs text-slate-600">แผ่น: ${escapeHtml(sh ? `${sh.pageLabel} (${sh.id})` : req.sheetId)} · เหตุผล: ${escapeHtml(req.reason || "-")}</div>
+            ${req.status !== "pending" && (req.reviewNote || req.reviewedByName) ? `<div class="text-[11px] ${req.status === "rejected" ? "text-rose-700" : "text-emerald-700"} font-medium pt-0.5">
+              ${req.status === "rejected" ? "เหตุผลที่ปฏิเสธ:" : "หมายเหตุ:"} ${escapeHtml(req.reviewNote || "-")}${req.reviewedByName ? ` · โดย ${escapeHtml(req.reviewedByName)}` : ""}
+            </div>` : ""}
           </div>
-          ${req.status === "pending" && isAdmin
-            ? `<div class="flex items-center gap-2">
-                <button type="button" class="reject-req-btn min-h-[38px] px-3 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">ปฏิเสธ</button>
-                <button type="button" class="open-approve-btn min-h-[38px] px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">ลงทะเบียนเข้าแบบฟอร์ม</button>
+          ${isPending && isAdmin
+            ? `<div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button" class="reject-req-btn min-h-[38px] px-3.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">ปฏิเสธ</button>
+                <button type="button" class="open-approve-btn min-h-[38px] px-4 rounded-xl bg-[#00a86b] hover:bg-[#00905b] text-white text-xs font-semibold shadow-sm transition">✓ อนุมัติและเพิ่มเข้าระบบ</button>
               </div>` : ""}
         `;
         const ab = div.querySelector(".open-approve-btn");
         if (ab) ab.onclick = () => {
+          document.getElementById("approveModalMode").value = "approve";
           document.getElementById("approveReqId").value = req.id;
+          document.getElementById("approveModalTitle").textContent = "อนุมัติและลงทะเบียนเครื่องจักร";
+          document.getElementById("approveSummaryWrap").classList.remove("hidden");
           document.getElementById("approveReqSummary").textContent = `${req.name} (${sh ? sh.pageLabel : req.sheetId})`;
+          const nameWrap = document.getElementById("approveMachineNameWrap");
+          const nameInp = document.getElementById("approveMachineNameInput");
+          nameWrap.classList.add("hidden");
+          nameInp.required = false;
+          nameInp.value = "";
           document.getElementById("approveSheetId").innerHTML = BASE_SHEETS.map((s) => `<option value="${s.id}" ${s.id === req.sheetId ? "selected" : ""}>${s.pageLabel} · ${s.id}</option>`).join("");
           document.getElementById("approveMachineCode").value = "";
           document.getElementById("approveTemplate").value = "control";
+          document.getElementById("approveCustomItems").value = "";
           document.getElementById("approveCustomItemsWrap").classList.add("hidden");
+          document.getElementById("approveSubmitBtn").textContent = "อนุมัติและเพิ่มเครื่อง";
           document.getElementById("approveReqModal").classList.remove("hidden");
         };
         const rb = div.querySelector(".reject-req-btn");
-        if (rb) rb.onclick = async () => {
-          try {
-            await SupaAdapter.rejectMachineRequest(req);
-            persistSaved(); renderRequests(); showToast("ปฏิเสธคำขอแล้ว", "info");
-          } catch (err) {
-            showToast("ปฏิเสธคำขอไม่สำเร็จ: " + (err.message || err), "error");
-          }
+        if (rb) rb.onclick = () => {
+          document.getElementById("rejectReqId").value = req.id;
+          document.getElementById("rejectReqSummary").textContent = `${req.name} · ผู้ขอ ${req.requestedBy || "-"}`;
+          document.getElementById("rejectReqReason").value = "";
+          document.getElementById("rejectReqModal").classList.remove("hidden");
         };
         container.appendChild(div);
       });
@@ -3676,6 +3970,9 @@
       };
       document.getElementById("shortRequestForm").onsubmit = async (e) => {
         e.preventDefault();
+        if (state.user?.role === "admin") {
+          return showToast("Admin สามารถกดปุ่ม 'เพิ่มเครื่องจักรเอง' ด้านบนได้โดยตรง", "info");
+        }
         const name = document.getElementById("reqMachineName").value.trim();
         const sheetId = document.getElementById("reqSheetSection").value;
         const reason = document.getElementById("reqReason").value.trim();
@@ -3688,23 +3985,78 @@
           showToast("ส่งคำขอไม่สำเร็จ: " + (err.message || err), "error");
         }
       };
+      document.querySelectorAll(".req-filter-btn").forEach((btn) => {
+        btn.onclick = () => {
+          state.reqFilter = btn.dataset.reqfilter || "all";
+          renderRequests();
+        };
+      });
+      document.getElementById("openDirectAddMachineBtn").onclick = () => {
+        if (state.user?.role !== "admin") return showToast("เฉพาะ Admin เท่านั้น", "error");
+        document.getElementById("approveModalMode").value = "direct";
+        document.getElementById("approveReqId").value = "";
+        document.getElementById("approveModalTitle").textContent = "เพิ่มเครื่องจักรเข้าแบบฟอร์มโดยตรง (Admin)";
+        document.getElementById("approveSummaryWrap").classList.add("hidden");
+        const nameWrap = document.getElementById("approveMachineNameWrap");
+        const nameInp = document.getElementById("approveMachineNameInput");
+        nameWrap.classList.remove("hidden");
+        nameInp.required = true;
+        nameInp.value = "";
+        document.getElementById("approveSheetId").innerHTML = BASE_SHEETS.map((s) => `<option value="${s.id}" ${s.id === state.activeSheetId ? "selected" : ""}>${s.pageLabel} · ${s.id}</option>`).join("");
+        document.getElementById("approveMachineCode").value = "";
+        document.getElementById("approveTemplate").value = "control";
+        document.getElementById("approveCustomItems").value = "";
+        document.getElementById("approveCustomItemsWrap").classList.add("hidden");
+        document.getElementById("approveSubmitBtn").textContent = "บันทึกเครื่องจักรใหม่";
+        document.getElementById("approveReqModal").classList.remove("hidden");
+      };
       document.getElementById("approveTemplate").onchange = (e) => document.getElementById("approveCustomItemsWrap").classList.toggle("hidden", e.target.value !== "custom");
       document.getElementById("closeApproveModalBtn").onclick = () => document.getElementById("approveReqModal").classList.add("hidden");
       document.getElementById("cancelApproveModalBtn").onclick = () => document.getElementById("approveReqModal").classList.add("hidden");
       document.getElementById("approveReqForm").onsubmit = async (e) => {
         e.preventDefault();
-        const id = document.getElementById("approveReqId").value;
-        const req = state.requests.find((r) => r.id === id); if (!req) return;
+        if (state.user?.role !== "admin") return showToast("เฉพาะ Admin เท่านั้น", "error");
+        const mode = document.getElementById("approveModalMode").value;
         const code = document.getElementById("approveMachineCode").value.trim();
         const sheetId = document.getElementById("approveSheetId").value;
         const tpl = document.getElementById("approveTemplate").value;
         const items = tpl === "custom" ? document.getElementById("approveCustomItems").value.split("\n").map((s) => s.trim()).filter(Boolean) : (TEMPLATE_ITEMS[tpl] || TEMPLATE_ITEMS.control);
+        const finalItems = items.length ? items : TEMPLATE_ITEMS.control;
         try {
-          await SupaAdapter.approveMachineRequest(req, code, sheetId, items.length ? items : TEMPLATE_ITEMS.control);
-          persistSaved(); document.getElementById("approveReqModal").classList.add("hidden");
-          renderRequests(); renderProgress(); showToast(`อนุมัติและเพิ่ม "${req.name}" เข้าแบบฟอร์มแล้ว`, "success");
+          if (mode === "direct") {
+            const name = document.getElementById("approveMachineNameInput").value.trim();
+            if (!name) return showToast("กรุณากรอกชื่อเครื่องจักร", "warn");
+            await SupaAdapter.addCustomMachineDirect({ code, sheetId, name, items: finalItems });
+            persistSaved(); document.getElementById("approveReqModal").classList.add("hidden");
+            renderRequests(); renderProgress(); showToast(`เพิ่ม "${name}" เข้าแบบฟอร์มเรียบร้อยแล้ว`, "success");
+          } else {
+            const id = document.getElementById("approveReqId").value;
+            const req = state.requests.find((r) => r.id === id); if (!req) return;
+            await SupaAdapter.approveMachineRequest(req, code, sheetId, finalItems);
+            persistSaved(); document.getElementById("approveReqModal").classList.add("hidden");
+            renderRequests(); renderProgress(); showToast(`อนุมัติและเพิ่ม "${req.name}" เข้าแบบฟอร์มแล้ว`, "success");
+          }
         } catch (err) {
-          showToast("อนุมัติคำขอไม่สำเร็จ: " + (err.message || err), "error");
+          showToast((mode === "direct" ? "เพิ่มเครื่องจักรไม่สำเร็จ: " : "อนุมัติคำขอไม่สำเร็จ: ") + (err.message || err), "error");
+        }
+      };
+      document.getElementById("closeRejectModalBtn").onclick = () => document.getElementById("rejectReqModal").classList.add("hidden");
+      document.getElementById("cancelRejectModalBtn").onclick = () => document.getElementById("rejectReqModal").classList.add("hidden");
+      document.getElementById("rejectReqForm").onsubmit = async (e) => {
+        e.preventDefault();
+        if (state.user?.role !== "admin") return showToast("เฉพาะ Admin เท่านั้น", "error");
+        const id = document.getElementById("rejectReqId").value;
+        const req = state.requests.find((r) => r.id === id); if (!req) return;
+        const reason = document.getElementById("rejectReqReason").value.trim();
+        try {
+          await SupaAdapter.rejectMachineRequest(req, reason);
+          persistSaved();
+          document.getElementById("rejectReqModal").classList.add("hidden");
+          renderRequests();
+          renderProgress();
+          showToast("ปฏิเสธคำขอแล้ว", "info");
+        } catch (err) {
+          showToast("ปฏิเสธคำขอไม่สำเร็จ: " + (err.message || err), "error");
         }
       };
 
